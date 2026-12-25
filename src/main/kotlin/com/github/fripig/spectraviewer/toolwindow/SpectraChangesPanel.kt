@@ -197,8 +197,20 @@ class SpectraChangesPanel(private val project: Project) :
      * lists it as installed or enabled — resolvability is the condition that actually decides
      * whether the call below can run, and the plugin query APIs that answer the adjacent questions
      * are either deprecated or marked internal.
+     *
+     * Guarded like [sentToTerminal], and for the same reason: the reworked terminal's API is still
+     * experimental, so an IDE that changed it raises a LinkageError here. The context menu asks this
+     * while it opens, and must then offer to copy rather than fail.
      */
-    private fun hasTerminalTarget(): Boolean = terminalClassesResolvable && TerminalCommandSender.hasTarget(project)
+    private fun hasTerminalTarget(): Boolean =
+        try {
+            terminalClassesResolvable && TerminalCommandSender.hasTarget(project)
+        } catch (e: ProcessCanceledException) {
+            throw e
+        } catch (e: Throwable) {
+            LOG.warn("Looking for a terminal to send Spectra commands to failed", e)
+            false
+        }
 
     /**
      * Whether this plugin's class loader can reach the terminal plugin. An optional dependency puts
