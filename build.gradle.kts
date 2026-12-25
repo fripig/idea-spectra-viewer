@@ -56,12 +56,15 @@ intellijPlatform {
         }
     }
 
-    // Binary compatibility check against the same IDE the plugin is built for. Pinned to
-    // platformVersion rather than recommended(): untilBuild is deliberately open-ended, so
-    // recommended() would fan out across every release the range admits and download each one.
+    // Binary compatibility check against both ends of the supported range. Listed explicitly rather
+    // than through recommended(): untilBuild is deliberately open-ended, so recommended() would fan
+    // out across every release the range admits and download each one.
     pluginVerification {
         ides {
-            create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion"))
+            providers.gradleProperty("verifierPlatformVersions").get()
+                .split(",")
+                .map { it.trim() }
+                .forEach { create(IntelliJPlatformType.IntellijIdea, it) }
         }
     }
 

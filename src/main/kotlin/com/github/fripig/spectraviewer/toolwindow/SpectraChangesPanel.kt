@@ -28,7 +28,7 @@ import com.intellij.openapi.actionSystem.UiDataProvider
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.DumbAware
@@ -298,7 +298,10 @@ class SpectraChangesPanel(private val project: Project) :
                     if (virtualFile == null || !virtualFile.isValid) {
                         notifyMissing(file)
                     } else {
-                        FileEditorManager.getInstance(project).openFile(virtualFile, true)
+                        // Not FileEditorManager: 2026.3 deprecates openFile, and its replacement
+                        // requestOpenFile returns void in 2026.2 but a CompletableFuture in 2026.3,
+                        // so a call compiled against either one is missing from the other.
+                        OpenFileDescriptor(project, virtualFile).navigate(true)
                     }
                 },
                 ModalityState.nonModal(),
