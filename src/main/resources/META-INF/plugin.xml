@@ -16,6 +16,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <h4>0.6.3</h4>
+        <ul>
+            <li>Compatibility with 2026.3 IDEs: opening an artifact no longer goes through a platform API that 2026.3 deprecates. 2026.2 stays supported.</li>
+            <li>If a future IDE changes the terminal API this plugin relies on, the change menu falls back to <b>Copy Command</b> instead of failing.</li>
+        </ul>
         <h4>0.6.2</h4>
         <ul>
             <li>Projects created with Spectra 3.0 and later are now recognised: the tool window reads <code>spec_dir</code> from the project's <code>.spectra.yaml</code> (for example <code>docs/spectra</code>) instead of assuming <code>openspec/</code>, so such projects no longer show "This project is not initialised for Spectra." Projects without the setting keep using <code>openspec/</code> as before.</li>
